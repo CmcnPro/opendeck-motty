@@ -11,6 +11,12 @@
 - 将共用的 MCP 令牌保存在 Windows 凭据管理器，而非按键配置中。
 - 跟随 OpenDeck 的 English 或简体中文语言设置。
 
+## 下载与安装
+
+1. 从 [GitHub Releases](https://github.com/CmcnPro/opendeck-motty/releases) 下载 `motty-deck-win-x64.zip`。Windows x64 版本为自包含构建，无需另行安装 .NET。
+2. 完全退出 OpenDeck（包括系统托盘），解压后将其中的 `com.local.motty.sdPlugin` 文件夹复制到 `%APPDATA%\opendeck\plugins\`。更新时先备份旧插件目录中需要保留的文件，再用解压出的文件夹替换旧目录。
+3. 重新启动 OpenDeck，将需要的动作添加到按键。按键设置由 OpenDeck 保存，不在插件目录中。
+
 ## 安装
 
 需要 Windows 10/11、.NET 10 桌面运行时、OpenDeck、支持桌面 HTTP `list_hosts` 和 `terminal_open` 的 Motty。
@@ -61,6 +67,10 @@ node tests/check-live.cjs
 ```
 
 `i18n.cjs` 使用模拟的 OpenDeck 连接检查中英文后端错误消息。`protocol.cjs` 使用模拟的 OpenDeck 和 MCP 服务，仅创建隔离测试凭据并清除；其中本地终端测试会真实启动 Motty 并打开一个本地终端；`check-live.cjs` 读取本机 Motty 配置并发送 HTTP MCP 请求，以验证真实服务的接口和已授权主机数量，不打印令牌或主机信息，也不建立 SSH 连接。插件不直接读取 Motty 数据库。
+
+## 发布新版本
+
+推送版本标签（例如依次执行 `git tag v1.2.0` 和 `git push origin v1.2.0`）后，GitHub Actions 会构建自包含的 Windows x64 ZIP 并发布 GitHub Release。包含 `-` 的标签会标记为预发布。打标签前请更新 manifest 版本号。
 
 ## 许可证
 

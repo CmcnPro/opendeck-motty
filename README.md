@@ -18,7 +18,13 @@ A Windows plugin for [OpenDeck](https://github.com/nekename/OpenDeck) that opens
 - Motty with desktop HTTP MCP support for `list_hosts` and `terminal_open`. The local terminal action requires a Motty version supporting `--local-shell` and `--reuse-window`.
 - Node.js is needed only for the tests.
 
-## Build and install
+## Download and install
+
+1. Download `motty-deck-win-x64.zip` from [GitHub Releases](https://github.com/CmcnPro/opendeck-motty/releases). The Windows x64 build is self-contained and does not require a separate .NET installation.
+2. Completely exit OpenDeck, including the system tray. Extract the archive and copy the enclosed `com.local.motty.sdPlugin` folder into `%APPDATA%\opendeck\plugins\`. For updates, back up any files you want to keep in the old plugin folder, then replace it with the extracted folder.
+3. Restart OpenDeck and add the desired action to a key. Existing key settings are stored by OpenDeck, not in the plugin folder.
+
+## Build and install from source
 
 Run these commands in this plugin's directory in PowerShell:
 
@@ -80,6 +86,10 @@ node .\tests\check-live.cjs
 ```
 
 `i18n.cjs` checks English and Chinese backend error messages with a mock OpenDeck connection. `protocol.cjs` uses mock OpenDeck and MCP servers and creates and removes an isolated test credential; **its local terminal test actually launches Motty and opens a local terminal**. `check-live.cjs` reads the local Motty configuration and sends HTTP MCP requests to check the real service interface and authorized-host count; it does not print tokens or host information or establish an SSH connection. The plugin does not directly read the Motty database.
+
+## Publishing a release
+
+Push a version tag (for example, `git tag v1.2.0` followed by `git push origin v1.2.0`) to build a self-contained Windows x64 ZIP and publish it as a GitHub Release. Tags containing `-` are marked as prereleases. Update the manifest version before tagging.
 
 ## License
 
