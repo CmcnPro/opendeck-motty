@@ -1,0 +1,13 @@
+{
+  "Name": "Motty 主机",
+  "Description": "从 Motty 已授权主机中选择并打开 SSH 会话。",
+  "Author": "Local",
+  "Version": "1.0.0",
+  "PluginUUID": "com.local.motty",
+  "CodePaths": { "x86_64-pc-windows-msvc": "MottyDeck.exe" },
+  "CodePathWin": "MottyDeck.exe",
+  "Icon": "icons/motty",
+  "Category": "Motty",
+  "OS": [{ "Platform": "windows", "MinimumVersion": "10" }],
+  "Actions": [{ "Name": "连接已保存主机", "UUID": "com.local.motty.connect", "Icon": "icons/motty", "PropertyInspectorPath": "inspector/index.html", "Controllers": ["Keypad"], "States": [{ "Image": "icons/motty" }] }]
+}
