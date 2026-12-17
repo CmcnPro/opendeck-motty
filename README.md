@@ -1,33 +1,82 @@
-# Motty 主机：OpenDeck 插件
+# Motty Hosts for OpenDeck
 
-在 Windows 上从 Motty 已授权的 SSH 主机中选择一台，按键时调用桌面 HTTP MCP 的 `terminal_open`。每个按键仅保存 Motty 主机 ID，不复制主机地址或密码。也可使用独立的「打开本地终端」动作，通过 Motty 命令行打开默认本地 Shell。
+English | [简体中文](README.zh-CN.md)
 
-## 安装
+A Windows plugin for [OpenDeck](https://github.com/nekename/OpenDeck) that opens a saved, authorized Motty SSH host using the desktop HTTP MCP `terminal_open` tool. Each key stores only the Motty host ID, not the host address or password. A separate **Open Local Terminal** action opens Motty's default local shell through its command line.
 
-需要 Windows 10/11、.NET 10 桌面运行时、OpenDeck、支持桌面 HTTP `list_hosts` 和 `terminal_open` 的 Motty。
+## Features
 
-在 PowerShell 中运行 `./install.ps1`，然后**完全退出并重启 OpenDeck**。如插件目录已存在，安装脚本不会覆盖；更新时请先退出 OpenDeck，再运行 `./update.ps1`。更新不会删除既有日志或 Windows 凭据。
+- Select an MCP-authorized Motty SSH host per key and request a terminal connection.
+- Open Motty's default local shell with a separate action, without configuring MCP.
+- Store the shared MCP token in Windows Credential Manager rather than key settings.
+- Follow OpenDeck's English or Simplified Chinese language setting.
 
-## 使用
+## Requirements
 
-1. 保持 Motty 运行，在设置 → MCP 中开启「使用 Motty 会话（HTTP）」；确认访问级别不是「仅观察」。Motty 的「询问」模式可能要求每次在 Motty 中批准；不建议为免确认而开启允许所有操作。
-2. 在目标 SSH 主机的高级设置里允许 MCP 代理连接。
-3. 在 OpenDeck 中将「Motty → 连接已保存主机」拖到按键上。展开连接设置，从 Motty 的 MCP 设置中复制 **HTTP 地址和访问令牌**，填入并保存。这是所有此插件按键共用的设置。
-4. 点击「刷新主机列表」，在下拉框选取主机。其他按键可分别选择不同的主机。
-5. 按键后按需在 Motty 中批准，完成主机指纹、密码或验证码提示。按键的成功提示仅表示 Motty 已接受打开请求，不代表 SSH 登录成功。
+- Windows 10 or 11, OpenDeck, and a supported device.
+- .NET 10 Windows Desktop Runtime x64 for the framework-dependent build below, and the .NET 10 SDK to build from source.
+- Motty with desktop HTTP MCP support for `list_hosts` and `terminal_open`. The local terminal action requires a Motty version supporting `--local-shell` and `--reuse-window`.
+- Node.js is needed only for the tests.
 
-如需打开本地终端，将「Motty → 打开本地终端」拖到另一个按键。它使用 Motty 的默认本地 Shell，优先复用现有窗口，不需要配置 MCP。插件从 `%LOCALAPPDATA%\Programs\Motty\motty.exe` 启动 Motty；需要支持 `--local-shell` 和 `--reuse-window` 的 Motty 版本。成功提示仅表示启动请求已发出。
+## Build and install
 
-令牌保存于当前 Windows 用户的凭据管理器（`OpenDeck-Motty-MCP`），不写入按键配置或插件日志。此令牌是 Motty HTTP 服务的通用访问令牌，权限取决于 Motty 的 MCP 访问级别，**并非只允许这两个工具**；不要与他人共享，并留意本机软件的信任情况。插件仅允许将令牌发往 `http://127.0.0.1:端口/mcp`，不会自动跟随重定向。重置 Motty 令牌后需重新保存。可在 Windows 凭据管理器中删除该凭据。
-
-如果主机不显示，检查是否为普通 SSH、是否已授权 MCP，然后刷新；如果连接失败，检查令牌、MCP 地址和访问级别。Motty 重启后需保持 HTTP 服务启用。当前插件不支持通过该接口打开 Telnet、RDP 等非 SSH 主机。
-
-## 开发与验证
+Run these commands in this plugin's directory in PowerShell:
 
 ```powershell
-dotnet publish src/MottyDeck.csproj -c Release -r win-x64 --self-contained false -o plugin/com.local.motty.sdPlugin
-node tests/protocol.cjs
-node tests/check-live.cjs
+dotnet publish .\src\MottyDeck.csproj -c Release -r win-x64 --self-contained false -o .\plugin\com.local.motty.sdPlugin
+powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-`protocol.cjs` 使用模拟的 OpenDeck 和 MCP 服务，仅创建隔离测试凭据并清除；其中本地终端测试会真实启动 Motty 并打开一个本地终端；`check-live.cjs` 只读本机 Motty 配置来验证真实服务的接口和已授权主机数量，不打印令牌或主机信息，也不建立 SSH 连接。插件不直接读取 Motty 数据库。
+The installer copies the plugin to `%APPDATA%\opendeck\plugins\com.local.motty.sdPlugin` and will not overwrite an existing installation. Completely exit and restart OpenDeck.
+
+To update an existing installation, rebuild, completely exit OpenDeck, and run `powershell -ExecutionPolicy Bypass -File .\update.ps1`; then restart OpenDeck. The update preserves existing logs and Windows credentials.
+
+## Connect to a saved SSH host
+
+1. Keep Motty running. Under its MCP settings, enable the Motty session over HTTP and ensure the access level is not read-only. Motty's ask mode may require approval for each request; enabling unrestricted access merely to avoid prompts is not recommended.
+2. In the desired SSH host's advanced settings, allow MCP agent connections.
+3. In OpenDeck, drag **Motty → Connect to Saved Host** onto a key. Expand the connection settings, copy the **HTTP address and access token** from Motty's MCP settings, and save them. These settings are shared by all keys using this plugin.
+4. Select **Refresh hosts** and choose a host from the list. Different keys can select different hosts.
+5. Press the key and approve the request in Motty if prompted; complete any host fingerprint, password, or verification-code prompts. The success indicator means Motty accepted the open request, not that SSH login succeeded.
+
+If a host is missing, check that it is a regular SSH host and is authorized for MCP, then refresh the list. For connection failures, check the token, MCP address, and access level. Keep the HTTP service enabled after restarting Motty. Opening Telnet, RDP, or other non-SSH hosts through this interface is not supported.
+
+## Open a local terminal
+
+Drag **Motty → Open Local Terminal** onto a key. It opens Motty's default local shell, preferring to reuse an existing window, and does not require MCP configuration. The plugin launches `%LOCALAPPDATA%\Programs\Motty\motty.exe`. A success indicator means the launch request was sent, not that the shell has completed startup.
+
+## Security
+
+The token is stored in the current Windows user's Credential Manager as `OpenDeck-Motty-MCP`, not in key settings or the plugin log. It is a general Motty HTTP service token, **not limited to these two tools**; its permissions depend on Motty's MCP access level. Do not share it, and consider which local software you trust. The plugin sends the token only to `http://127.0.0.1:port/mcp` and does not automatically follow redirects. Save the new token in the plugin after resetting it in Motty. You can remove it using Windows Credential Manager.
+
+## Language
+
+The plugin supports English and Simplified Chinese, following OpenDeck's language setting. Other languages fall back to English. Reopen the action settings after changing the language; restart OpenDeck if necessary. Host names and error details returned by Motty itself are not translated by the plugin.
+
+## Tested environment
+
+The following local environment was used for the non-disruptive localization test; it is an example of what was tested, not a complete compatibility list:
+
+| Component | Environment |
+| --- | --- |
+| OS | Windows 11 Pro x64, build 26300.10251 |
+| .NET SDK | 10.0.203 |
+| .NET Windows Desktop Runtime | 10.0.7 and 10.0.16 installed |
+| Node.js | 26.12.1 |
+| OpenDeck | 2.14.3 installed; the localization test uses a mock host |
+| Motty | 0.4.89 installed; the localization test does not connect to it |
+| Device | Mirabox M18 is a target device; physical-device behavior was not verified by this test |
+
+The mock localization test passed for Chinese and English backend error messages. It does not verify an actual Motty MCP connection, SSH login, or local-terminal launch. The protocol and live diagnostics below are separate tests and were not run as part of this non-disruptive check.
+
+## Development and tests
+
+After publishing, run:
+
+```powershell
+node .\tests\i18n.cjs
+node .\tests\protocol.cjs
+node .\tests\check-live.cjs
+```
+
+`i18n.cjs` checks English and Chinese backend error messages with a mock OpenDeck connection. `protocol.cjs` uses mock OpenDeck and MCP servers and creates and removes an isolated test credential; **its local terminal test actually launches Motty and opens a local terminal**. `check-live.cjs` reads the local Motty configuration and sends HTTP MCP requests to check the real service interface and authorized-host count; it does not print tokens or host information or establish an SSH connection. The plugin does not directly read the Motty database.

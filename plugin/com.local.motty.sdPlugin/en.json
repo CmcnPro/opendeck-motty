@@ -1,0 +1,10 @@
+{
+  "Name": "Motty Hosts",
+  "Description": "Open a local terminal or saved SSH host in Motty.",
+  "com.local.motty.connect": {
+    "Name": "Connect to Saved Host"
+  },
+  "com.local.motty.local": {
+    "Name": "Open Local Terminal"
+  }
+}

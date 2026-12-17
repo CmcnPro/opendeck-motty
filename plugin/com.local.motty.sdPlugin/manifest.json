@@ -1,16 +1,48 @@
 {
-  "Name": "Motty 主机",
-  "Description": "打开 Motty 本地终端或已保存的 SSH 主机。" ,
+  "Name": "Motty Hosts",
+  "Description": "Open a local terminal or saved SSH host in Motty.",
   "Author": "Local",
   "Version": "1.1.0",
   "PluginUUID": "com.local.motty",
-  "CodePaths": { "x86_64-pc-windows-msvc": "MottyDeck.exe" },
+  "CodePaths": {
+    "x86_64-pc-windows-msvc": "MottyDeck.exe"
+  },
   "CodePathWin": "MottyDeck.exe",
   "Icon": "icons/motty",
   "Category": "Motty",
-  "OS": [{ "Platform": "windows", "MinimumVersion": "10" }],
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
   "Actions": [
-    { "Name": "连接已保存主机", "UUID": "com.local.motty.connect", "Icon": "icons/motty", "PropertyInspectorPath": "inspector/index.html", "Controllers": ["Keypad"], "States": [{ "Image": "icons/motty" }] },
-    { "Name": "打开本地终端", "UUID": "com.local.motty.local", "Icon": "icons/motty", "Controllers": ["Keypad"], "States": [{ "Image": "icons/motty" }] }
+    {
+      "Name": "Connect to Saved Host",
+      "UUID": "com.local.motty.connect",
+      "Icon": "icons/motty",
+      "PropertyInspectorPath": "inspector/index.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "icons/motty"
+        }
+      ]
+    },
+    {
+      "Name": "Open Local Terminal",
+      "UUID": "com.local.motty.local",
+      "Icon": "icons/motty",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "icons/motty"
+        }
+      ]
+    }
   ]
 }
