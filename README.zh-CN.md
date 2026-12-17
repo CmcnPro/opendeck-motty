@@ -61,3 +61,7 @@ node tests/check-live.cjs
 ```
 
 `i18n.cjs` 使用模拟的 OpenDeck 连接检查中英文后端错误消息。`protocol.cjs` 使用模拟的 OpenDeck 和 MCP 服务，仅创建隔离测试凭据并清除；其中本地终端测试会真实启动 Motty 并打开一个本地终端；`check-live.cjs` 读取本机 Motty 配置并发送 HTTP MCP 请求，以验证真实服务的接口和已授权主机数量，不打印令牌或主机信息，也不建立 SSH 连接。插件不直接读取 Motty 数据库。
+
+## 许可证
+
+本项目采用 [GNU Affero General Public License v3.0 only](LICENSE)（AGPL-3.0-only）许可证。

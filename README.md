@@ -80,3 +80,7 @@ node .\tests\check-live.cjs
 ```
 
 `i18n.cjs` checks English and Chinese backend error messages with a mock OpenDeck connection. `protocol.cjs` uses mock OpenDeck and MCP servers and creates and removes an isolated test credential; **its local terminal test actually launches Motty and opens a local terminal**. `check-live.cjs` reads the local Motty configuration and sends HTTP MCP requests to check the real service interface and authorized-host count; it does not print tokens or host information or establish an SSH connection. The plugin does not directly read the Motty database.
+
+## License
+
+This project is licensed under the [GNU Affero General Public License v3.0 only](LICENSE) (AGPL-3.0-only).
