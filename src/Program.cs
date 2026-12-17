@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.WebSockets;
@@ -9,6 +10,8 @@ using System.Text.Json;
 internal static class Program
 {
     const string Action = "com.local.motty.connect";
+    const string LocalAction = "com.local.motty.local";
+    static readonly ConcurrentDictionary<string, string> Actions = new();
     static readonly ClientWebSocket Socket = new();
     static readonly SemaphoreSlim SendLock = new(1, 1);
     static readonly ConcurrentDictionary<string, string> Hosts = new();
@@ -36,9 +39,21 @@ internal static class Program
     {
         string evt = Get(msg, "event"), context = Get(msg, "context"); if (context == "") return;
         var payload = Prop(msg, "payload");
-        if (evt is "willAppear" or "didReceiveSettings") Hosts[context] = Get(Prop(payload, "settings"), "hostId");
-        else if (evt == "willDisappear") Hosts.TryRemove(context, out _);
+        if (evt is "willAppear" or "didReceiveSettings") {
+            string action = Get(msg, "action");
+            if (action != "") Actions[context] = action;
+            Hosts[context] = Get(Prop(payload, "settings"), "hostId");
+        }
+        else if (evt == "willDisappear") { Hosts.TryRemove(context, out _); Actions.TryRemove(context, out _); }
         else if (evt == "keyUp") {
+            string? action = Get(msg, "action");
+            if (action == "") Actions.TryGetValue(context, out action);
+            if (action == LocalAction) {
+                StartLocalTerminal();
+                await Send(new { @event = "showOk", context });
+                return;
+            }
+            if (action != "" && action != Action && action != null) throw new InvalidOperationException("未知按键动作。");
             if (!Hosts.TryGetValue(context, out string? id) || string.IsNullOrEmpty(id)) throw new InvalidOperationException("请先选择 Motty 主机。");
             await using var mcp = await Mcp.Connect(); await mcp.Call("terminal_open", new { host_id = id });
             await Send(new { @event = "showOk", context });
@@ -56,8 +71,17 @@ internal static class Program
             }
         }
     }
+    static void StartLocalTerminal()
+    {
+        string executable = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Motty", "motty.exe");
+        if (!File.Exists(executable)) throw new InvalidOperationException("找不到 Motty 程序，请检查默认安装路径。");
+        var start = new ProcessStartInfo(executable) { UseShellExecute = false };
+        start.ArgumentList.Add("--local-shell");
+        start.ArgumentList.Add("--reuse-window");
+        using var process = Process.Start(start) ?? throw new InvalidOperationException("无法启动 Motty。");
+    }
     static Task Inspector(string context, object payload) => Send(new { @event = "sendToPropertyInspector", action = Action, context, payload });
-    static string SafeError(Exception e) => e is InvalidOperationException ? e.Message : "连接失败，请检查 Motty MCP 服务和令牌。";
+    static string SafeError(Exception e) => e is InvalidOperationException ? e.Message : "操作失败，请检查 Motty 是否可用以及 MCP 连接设置。";
     static void Log(Exception e) { try { File.AppendAllText(Path.Combine(AppContext.BaseDirectory, "plugin.log"), $"{DateTime.Now:u} {e.GetType().Name}: {SafeError(e)}\n"); } catch { } }
 
     internal sealed class Mcp : IAsyncDisposable
